@@ -115,7 +115,8 @@
   /*
    * Kan enheden ikke dreje, sidder man fast her. Det sker, naar rotationslaasen er slaaet til,
    * naar iPad'en deler skaermen, og naar linket er aabnet inde i Facebook, Instagram, Messenger
-   * eller LinkedIn: deres indbyggede browser staar altid paa hoejkant paa en iPhone. Efter tre
+   * eller LinkedIn: deres indbyggede browser staar altid paa hoejkant paa en iPhone. Nogle
+   * browsere goer det samme (det blev meldt fra DuckDuckGo), saa linjen peger ogsaa paa Safari. Efter tre
    * sekunder kommer en linje til den voksne. Den er aldrig noedvendig for et barn, der bare
    * drejer iPad'en, for saa forsvinder skaermen, foer linjen viser sig.
    */
@@ -129,7 +130,8 @@
   } else {
     hjaelp.textContent = 'Drejer billedet ikke med? Så er rotationslåsen nok slået til. På iPad og iPhone ' +
       'slår du den fra i Kontrolcenter (træk ned fra hjørnet øverst til højre). ' +
-      'Deler iPad\'en skærmen med en anden app, så giv spillet hele skærmen.';
+      'Deler iPad\'en skærmen med en anden app, så giv spillet hele skærmen. ' +
+      'Hjælper det ikke, så åbn siden i Safari: nogle browsere kan ikke vende skærmen.';
   }
   vend.appendChild(hjaelp);
 
