@@ -13,7 +13,8 @@
  *
  * Vend-skaermen vises i portraet paa spil der kraever landskab. Et spil
  * der virker i portraet saetter data-portraet="ok" paa <body>.
- * Ingen tekst: et telefon-ikon der drejer.
+ * Barnet ser et telefon-ikon der drejer. Kan enheden ikke dreje, kommer
+ * der efter tre sekunder en linje til den voksne om hvorfor.
  */
 (function () {
   'use strict';
@@ -35,8 +36,13 @@
     '#spilmenu[hidden]{display:none}' +
     '#spilmenu:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(107,85,68,.18)}' +
     '#spilmenu svg{display:block}' +
-    '#vend{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;' +
-    'background:#e5d3ae;padding:24px}' +
+    '#vend{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;' +
+    'gap:28px;background:#e5d3ae;padding:24px}' +
+    '#vend p{max-width:420px;margin:0;padding:14px 18px;border-radius:18px;background:#f8f1e6;color:#5e4a3a;' +
+    'font:600 17px/1.4 system-ui,-apple-system,sans-serif;text-align:center;' +
+    'box-shadow:0 6px 0 rgba(107,85,68,.18),inset 0 3px 0 rgba(255,255,255,.85);' +
+    'opacity:0;animation:vendhjaelp .6s ease-out 3s forwards}' +
+    '@keyframes vendhjaelp{to{opacity:1}}' +
     '#vend svg{width:min(50vw,220px);height:auto;animation:vend 2.2s ease-in-out infinite}' +
     '@keyframes vend{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}' +
     '@media (orientation:portrait){body:not([data-portraet="ok"]) #vend{display:flex}}';
@@ -105,6 +111,27 @@
     '<path d="M40 98a20 20 0 0 1 34-14" fill="none" stroke="#6b5545" stroke-width="6" stroke-linecap="round"/>' +
     '<path d="M74 72v14H60" fill="none" stroke="#6b5545" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
     '</svg>';
+
+  /*
+   * Kan enheden ikke dreje, sidder man fast her. Det sker, naar rotationslaasen er slaaet til,
+   * naar iPad'en deler skaermen, og naar linket er aabnet inde i Facebook, Instagram, Messenger
+   * eller LinkedIn: deres indbyggede browser staar altid paa hoejkant paa en iPhone. Efter tre
+   * sekunder kommer en linje til den voksne. Den er aldrig noedvendig for et barn, der bare
+   * drejer iPad'en, for saa forsvinder skaermen, foer linjen viser sig.
+   */
+  var ua = navigator.userAgent || '';
+  var hjaelp = document.createElement('p');
+  if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|LinkedInApp/.test(ua)) {
+    hjaelp.textContent = 'Siden er åbnet inde i en anden app, som ikke kan vende skærmen. ' +
+      'Tryk på de tre prikker eller Del og vælg at åbne den i Safari eller Chrome.';
+  } else if (!(navigator.maxTouchPoints > 0)) {
+    hjaelp.textContent = 'Gør vinduet bredere, end det er højt, så kan spillet være der.';
+  } else {
+    hjaelp.textContent = 'Drejer billedet ikke med? Så er rotationslåsen nok slået til. På iPad og iPhone ' +
+      'slår du den fra i Kontrolcenter (træk ned fra hjørnet øverst til højre). ' +
+      'Deler iPad\'en skærmen med en anden app, så giv spillet hele skærmen.';
+  }
+  vend.appendChild(hjaelp);
 
   function saet() {
     document.body.appendChild(hjem);

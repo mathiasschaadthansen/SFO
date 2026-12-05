@@ -113,6 +113,11 @@ tjek('en manglende jul-fil vaelter ikke installationen, men FILER skal stadig he
   /c\.addAll\(FILER\.map/.test(sw) && /function hentJul\(\)[\s\S]*?\.catch\(\(\) => null\)/.test(sw));
 const spilSider = ['racer', 'klatbold', 'bobler', 'bogstaver', 'restaurant', 'tegn', 'klokken', 'maskinen', 'rim', 'find', 'flyv', 'have', 'baever', 'egern', 'hvalros', 'krop'].map(s => fs.readFileSync(path.join(ROD, 'games', s, 'index.html'), 'utf8'));
 tjek('alle spilsider har skallen med hjem-knappen', spilSider.every(h => h.includes('js/skal.js')));
+// Vend-skaermen maa ikke vaere en blindgyde: kan enheden ikke dreje (rotationslaas, delt skaerm,
+// Facebooks indbyggede browser), skal den voksne faa at vide hvorfor. Fanget i december 2026.
+const skalKode = fs.readFileSync(path.join(ROD, 'js/skal.js'), 'utf8');
+tjek('vend-skaermen forklarer rotationslaasen og de indbyggede browsere i Facebook og co.',
+  skalKode.includes('rotationslåsen') && /FBAN[^']*Instagram[^']*LinkedInApp/.test(skalKode));
 tjek('menu.js er med i service workerens FILER', sw.includes("'js/menu.js'"));
 tjek('alle spilsider bruger de faelles menu-ikoner', spilSider.every(h => h.includes('js/menu.js')));
 // Ingen knap i menuerne maa kraeve laesning: start, igen og menu er ikoner
