@@ -442,7 +442,8 @@ const HISTORIER = K.replikker();
   const skal = ['jul/', 'jul/index.html', 'jul/js/kalender.js', 'jul/js/puslespil.js', 'jul/js/opgaver.js', 'jul/js/maleri.js', 'jul/js/lege.js', 'jul/js/game.js', 'jul/lyd/klip.json'];
   tjek('julekalenderens kode er med i FILER', skal.every(f => FILER.indexOf(f) >= 0), skal.filter(f => FILER.indexOf(f) < 0).join());
   tjek('billeder og lyd ligger kun i FILER_JUL, ikke i FILER', !FILER.some(f => /^jul\/(billeder\/|lyd\/.+\.mp3$)/.test(f)) && FILER_JUL.every(f => /^jul\/(billeder\/|lyd\/.+\.mp3$)/.test(f)));
-  tjek('service workeren har sin egen cache til julen, der ikke skifter med VERSION', /const JUL = 'sfo-jul'/.test(SW) && /n !== VERSION && n !== JUL/.test(SW));
+  // Saa laenge julen er i appen (JUL_AKTIV), beholdes JUL-cachen ved en ny VERSION; mellem to jule slettes den
+  tjek('service workeren har sin egen cache til julen, der ikke skifter med VERSION', /const JUL = 'sfo-jul'/.test(SW) && /n !== VERSION && !\(JUL_AKTIV && n === JUL\)/.test(SW));
   const pkg = JSON.parse(fs.readFileSync(path.join(ROD, 'package.json'), 'utf8'));
   tjek('testen er med i npm test', pkg.scripts.test.includes('test/jul.test.js'));
   tjek('lydvaerktoejet kender julekalenderen', /SAETNINGSSPIL = \([^)]*'jul'/.test(fs.readFileSync(path.join(ROD, 'vaerktoej', 'lav-lyd-gemini.py'), 'utf8')));

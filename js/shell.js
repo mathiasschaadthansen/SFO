@@ -18,6 +18,8 @@
     return new Date() < new Date(+d[0], +d[1] - 1, +d[2]);
   }
   window.SPIL.forEach(function (spil) {
+    // Et skjult kort er gemt til senere (julekalenderen mellem to jule)
+    if (spil.skjult) return;
     // Julekalenderen vises kun i november og december
     if (spil.maaneder && spil.maaneder.indexOf(maaned) < 0) return;
     var a = document.createElement('a');

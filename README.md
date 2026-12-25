@@ -1266,3 +1266,29 @@ har en (aldrig fra nettet). Værktøjet melder, hvis noget ikke kan være på
 siden. `test/jul-ark.test.js` tjekker dagene og ugernes emner, facit,
 regnestykkerne, rimene efter `Rim.RIM`, stavelserne efter `Rim.STAVELSER`,
 bogstaverne i `glyffer.js` og at billederne findes.
+
+### Julekalenderen næste år
+
+Efter julen 2026 blev kalenderen taget ud af appen og gemt. Alt ligger stadig i
+`jul/`, og testene kører den igennem hver gang, så den er klar. To ting holder
+den ude, og testen kræver, at de følges ad:
+
+- `skjult: true` på julekortet i `js/games.js`: kortet vises ikke på forsiden.
+- `JUL_AKTIV = false` i `sw.js`: iPad'erne henter ikke julens 23 MB, og den
+  JUL-cache, de allerede har, slettes. `FILER_JUL` og `JUL_REV` står der stadig.
+
+Sådan kommer den tilbage, fx i midten af november:
+
+1. Fjern `skjult: true` i `js/games.js`, og sæt `JUL_AKTIV = true` i `sw.js`.
+2. Sæt `laast` på julekortet til næste års 30. november (`'2027-11-30'`), så
+   kun de voksne med koden kan åbne den før tid.
+3. Tjek skoledagene. Låge nr. n åbner den n'te hverdag i december
+   (`Kalender.datoFor`), så de 14 låger flytter sig med ugedagene. I 2027
+   falder 1. december på en onsdag, og låge 14 bliver mandag 20. december.
+   Passer det ikke med skolernes sidste skoledag, skal `LAAGER` i
+   `jul/js/kalender.js` og testen rettes.
+4. Ret datoerne på lærersiden (`laerer/index.html`: "1. til 18. december",
+   ugerne og dagene i oversigten) og i opgavearkene, hvis de nævner datoer.
+5. Tæl `VERSION` op, kør `npm test`, og prøv kalenderen med `?dag=18`.
+
+De første iPads henter de 23 MB igen, næste gang de åbner appen med net.

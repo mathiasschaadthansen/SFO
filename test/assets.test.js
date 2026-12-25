@@ -77,6 +77,13 @@ tjek('laaste kort spoerger om koden og gemmer intet', /erLaast\(spil\)/.test(she
     ctx.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [d])); } };
     vm.runInNewContext(shell, ctx); return grid.kort[0].innerHTML;
   };
+  const skjultKort = (() => {
+    const grid = { kort: [], appendChild(a) { this.kort.push(a); } };
+    const ctx = { window: { SPIL: [{ id: 'x', navn: 'X', tekst: '', sti: 'x/', skjult: true }], addEventListener() {} }, navigator: {},
+      document: { getElementById: () => grid, addEventListener() {}, createElement: () => ({ style: {}, addEventListener() {} }) } };
+    vm.runInNewContext(shell, ctx); return grid.kort.length;
+  })();
+  tjek('et skjult kort vises ikke paa forsiden', skjultKort === 0);
   tjek('et kort med en dato er laast dagen foer og aabent fra datoen', /class="laas"/.test(kort('2026-11-29T23:00:00')) && !/class="laas"/.test(kort('2026-11-30T07:00:00')));
 }
 tjek('forsiden linker til bogen', stier.includes('bog/'));
@@ -109,6 +116,18 @@ tjek('installationen og aktiveringen venter kun paa FILER, og julen hentes ved s
 // En jul-fil, der laves om under samme navn, skal staa i JUL_REV, ellers beholder iPad'en den gamle
 const julRev = [...((sw.match(/const JUL_REV = \{([\s\S]*?)\};/) || ['', ''])[1]).matchAll(/'([^']+)':\s*(\d+)/g)].map(m => m[1]);
 tjek('alle filer i JUL_REV staar i FILER_JUL og findes', julRev.length > 0 && julRev.every(f => julFiler.includes(f) && fs.existsSync(path.join(ROD, f))), julRev.filter(f => !julFiler.includes(f)).join());
+// Julekalenderen gemmes mellem to jule: skjult kort i games.js og JUL_AKTIV = false i sw.js
+// skal foelges ad. Ellers hentes 23 MB, ingen kan aabne, eller kortet viser en kalender uden billeder.
+{
+  const games = fs.readFileSync(path.join(ROD, 'js', 'games.js'), 'utf8');
+  const julKort = (games.match(/\{[^{}]*id: 'jul'[\s\S]*?\n  \}/) || [''])[0];
+  const julSkjult = /skjult: true/.test(julKort);
+  const aktiv = (sw.match(/const JUL_AKTIV = (true|false);/) || [])[1];
+  tjek('julekortets skjult og JUL_AKTIV i sw.js passer sammen', !!julKort && !!aktiv && julSkjult === (aktiv === 'false'),
+    'skjult: ' + julSkjult + ', JUL_AKTIV: ' + aktiv);
+  tjek('naar julen er slukket, hentes den ikke og JUL-cachen slettes',
+    /function hentJulEngang\(\) \{\n  if \(!JUL_AKTIV\) return/.test(sw) && /!\(JUL_AKTIV && n === JUL\)/.test(sw) && /JUL_AKTIV && JUL_ADRESSER/.test(sw));
+}
 tjek('en manglende jul-fil vaelter ikke installationen, men FILER skal stadig hentes med addAll',
   /c\.addAll\(FILER\.map/.test(sw) && /function hentJul\(\)[\s\S]*?\.catch\(\(\) => null\)/.test(sw));
 const spilSider = ['racer', 'klatbold', 'bobler', 'bogstaver', 'restaurant', 'tegn', 'klokken', 'maskinen', 'rim', 'find', 'flyv', 'have', 'baever', 'egern', 'hvalros', 'krop'].map(s => fs.readFileSync(path.join(ROD, 'games', s, 'index.html'), 'utf8'));

@@ -28,6 +28,10 @@ window.SPIL = [
   {
     // Kun fra 1. november til 31. december efter iPad'ens dato (maaneder 10 og 11, januar er 0).
     // Ligesom bogen er det ikke et spil og har ingen knap ind i spillene.
+    // Taget ud af appen efter julen 2026 og gemt til naeste aar: skjult fjerner kortet, og
+    // JUL_AKTIV i sw.js holder iPad'erne fra at hente julens 23 MB. Se README, "Julekalenderen
+    // naeste aar", for hvordan den kommer tilbage.
+    skjult: true,
     id: 'jul',
     navn: 'Pelles julekalender',
     tekst: 'Åbn en låge hver dag i december, hør historien, og find en brik til Pelles puslespil.',

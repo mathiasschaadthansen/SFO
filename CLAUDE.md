@@ -330,6 +330,11 @@ skal den samme prompt bruges igen — prompten står i
   når det indtales igen. Står filen ikke i `JUL_REV` i `sw.js` med et højere
   nummer, beholder en iPad, der allerede har julen, det gamle klip for
   altid. Fanget med Egon-klippene i november 2026.
+- **Julekalenderen er gemt mellem to jule.** `skjult: true` i `js/games.js` og
+  `JUL_AKTIV = false` i `sw.js` holder den ude af appen, så iPad'erne ikke
+  henter 23 MB til en kalender, ingen kan åbne. De skal skiftes sammen, og
+  testen fanger det, hvis kun den ene er. Se "Julekalenderen næste år" i
+  README, før den sættes ind igen.
 
 ## Sprog
 

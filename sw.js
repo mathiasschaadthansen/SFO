@@ -5,7 +5,7 @@
  * Naar du tilfoejer en fil til projektet, skal den med i FILER nedenfor,
  * og VERSION skal taelles op — ellers henter iPad'en den gamle version.
  */
-const VERSION = 'sfo-spil-v120';
+const VERSION = 'sfo-spil-v121';
 
 const FILER = [
   './',
@@ -1507,6 +1507,12 @@ const FILER = [
  * jul/lyd/klip.json; ret den ikke i haanden.
  */
 const JUL = 'sfo-jul';
+/*
+ * Er julekalenderen i appen? false mellem to jule: kortet er skjult (skjult i js/games.js),
+ * julens filer hentes ikke, og JUL-cachen slettes paa iPad'erne, saa de faar 23 MB tilbage.
+ * FILER_JUL og JUL_REV bliver staaende til naeste aar. Testen kraever, at de to passer sammen.
+ */
+const JUL_AKTIV = false;
 const FILER_JUL = [
   'jul/billeder/dag01-1.jpg',
   'jul/billeder/dag01-2.jpg',
@@ -3122,9 +3128,9 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((navne) => Promise.all(
-        navne.filter((n) => n !== VERSION && n !== JUL).map((n) => caches.delete(n))
+        navne.filter((n) => n !== VERSION && !(JUL_AKTIV && n === JUL)).map((n) => caches.delete(n))
       ))
-      .then(() => ryddJul())
+      .then(() => (JUL_AKTIV ? ryddJul() : null))
       .then(() => self.clients.claim())
   );
   // Julen hentes ved siden af, ikke i waitUntil: saa laenge aktiveringen venter,
@@ -3135,6 +3141,7 @@ self.addEventListener('activate', (e) => {
 /* Kun én hentning af julen ad gangen; bliver den afbrudt, tager den naeste fat, hvor den slap. */
 let julIgang = null;
 function hentJulEngang() {
+  if (!JUL_AKTIV) return Promise.resolve();
   if (!julIgang) julIgang = hentJul().then(() => { julIgang = null; });
   return julIgang;
 }
@@ -3150,7 +3157,7 @@ function hentJulEngang() {
  */
 function iCache(req) {
   return caches.open(VERSION).then((c) => c.match(req))
-    .then((traef) => traef || caches.open(JUL).then((c) => c.match(req)));
+    .then((traef) => traef || (JUL_AKTIV ? caches.open(JUL).then((c) => c.match(req)) : null));
 }
 function fraCachen(req) {
   return iCache(req).then((traef) => {
@@ -3166,7 +3173,7 @@ function fraCachen(req) {
 const JUL_ADRESSER = new Set(FILER_JUL.map(adresse));
 function hentOgGem(req) {
   return fetch(req).then((svar) => {
-    if (svar.ok && JUL_ADRESSER.has(req.url)) {
+    if (svar.ok && JUL_AKTIV && JUL_ADRESSER.has(req.url)) {
       const kopi = svar.clone();
       caches.open(JUL).then((c) => c.put(req.url, kopi)).catch(() => null);
     }
