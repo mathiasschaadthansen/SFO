@@ -26,6 +26,18 @@ window.SPIL = [
          '</div>'
   },
   {
+    // Historier fra Noeddeskoven hele aaret, med julekalenderens motor. Ligesom bogen er det ikke et spil.
+    id: 'historier',
+    navn: 'Pelles historier',
+    tekst: 'Hør en historie fra Nøddeskoven, svar højt, og løs en lille opgave bagefter.',
+    sti: 'historier/',
+    farve: '#dfe8cf',
+    art: '<div class="art">' +
+         '<img src="games/maskinen/billeder/bjoern.png" alt="" style="left:44px;top:4px;width:68px">' +
+         '<img src="assets/malet/pindsvin.png" alt="" style="left:0;top:30px;width:62px">' +
+         '</div>'
+  },
+  {
     // Kun fra 1. november til 31. december efter iPad'ens dato (maaneder 10 og 11, januar er 0).
     // Ligesom bogen er det ikke et spil og har ingen knap ind i spillene.
     // Taget ud af appen efter julen 2026 og gemt til naeste aar: skjult fjerner kortet, og

@@ -10,6 +10,8 @@ Bruges til alle spillets stemmer, paa to maader:
 * have og flyv taler i hele saetninger. Saetningerne laeses fra spillets egen kode
   (Haven.saetninger() og Oe.saetninger()), filnavnene laves af saetningen, og
   lyd/klip.json skrives som { "saetning": "fil.mp3" }.
+* historier (Pelles historier, mappen historier/) laeses som julekalenderen, i samme
+  fortaellestil og med samme kontrol, men klippene staar i FILER som de andre spil.
 * jul (Pelles julekalender, mappen jul/) er ogsaa et saetningsspil: historiernes
   replikker (Kalender.replikker(), delt i saetninger som js/stemme.js deler dem)
   og opgavernes saetninger (Opgaver.saetninger(Kalender)). Klippene kodes med
@@ -34,7 +36,7 @@ Koer igen, naar en saetning er aendret: kun de nye laves, og klip til
 saetninger, spillet ikke laengere siger, slettes.
 
 Valg:
-    --spil have|flyv|baever|egern|tegn|jul|bogstaver|restaurant|klokken|maskinen|find|rim|bog
+    --spil have|flyv|baever|egern|tegn|jul|historier|bogstaver|restaurant|klokken|maskinen|find|rim|bog
     --stemme <navn>  Kore (standard). Andre: Aoede, Zephyr, Sulafat, Achernar ...
     --model <navn>   gemini-3.8-flash-tts (standard)
     --tjek           (saetningsspil) Gemini lytter alle klip og sletter dem, der siger noget
@@ -64,12 +66,14 @@ def arg(navn, standard=None):
     return sys.argv[sys.argv.index(navn) + 1] if navn in sys.argv else standard
 
 
-SAETNINGSSPIL = ('have', 'flyv', 'baever', 'egern', 'tegn', 'hvalros', 'krop', 'jul')
+SAETNINGSSPIL = ('have', 'flyv', 'baever', 'egern', 'tegn', 'hvalros', 'krop', 'jul', 'historier')
 FASTE_SPIL = ('bogstaver', 'restaurant', 'klokken', 'maskinen', 'find', 'rim', 'bog')
 SPIL = arg('--spil', 'have')
 if SPIL not in SAETNINGSSPIL + FASTE_SPIL:
     raise SystemExit('--spil skal vaere en af: ' + ', '.join(SAETNINGSSPIL + FASTE_SPIL))
-MAPPE = SPIL if SPIL in ('bog', 'jul') else 'games/' + SPIL
+MAPPE = SPIL if SPIL in ('bog', 'jul', 'historier') else 'games/' + SPIL
+# Pelles historier laeses som julekalenderen: samme fortaellestil, samme kontrol og samme opdeling
+FORTAELLING = SPIL in ('jul', 'historier')
 UD = os.path.join(ROD, MAPPE, 'lyd')
 MODEL = arg('--model', 'gemini-3.8-flash-tts')
 STEMME = arg('--stemme', 'Kore')
@@ -84,6 +88,12 @@ if SPIL == 'bogstaver':
              "Numbers are said as plain Danish number words.")
 if SPIL == 'jul':
     STIL = ("Voice: warm, calm, friendly female storyteller reading a Danish Christmas story aloud to six-year-olds. "
+            "Unhurried and cosy, with a little extra warmth and wonder. Use one and the same narrator voice for every line. "
+            "Lines starting with a dash are what a character says: read them in your own storyteller voice with only a little expression, "
+            "and never switch to a different voice, pitch or accent for a character. "
+            "Numbers are said as plain Danish number words. Standard Danish pronunciation, no dialect.")
+if SPIL == 'historier':
+    STIL = ("Voice: warm, calm, friendly female storyteller reading a Danish picture book story aloud to six-year-olds. "
             "Unhurried and cosy, with a little extra warmth and wonder. Use one and the same narrator voice for every line. "
             "Lines starting with a dash are what a character says: read them in your own storyteller voice with only a little expression, "
             "and never switch to a different voice, pitch or accent for a character. "
@@ -116,6 +126,9 @@ def saetninger():
                 "const ud = []; const laeg = t => Stemme.saetninger(t).forEach(s => { if (ud.indexOf(s) < 0) ud.push(s); });"
                 "Kalender.replikker().forEach(laeg); Opgaver.saetninger(Kalender).forEach(laeg);"
                 "console.log(JSON.stringify(ud));") % (os.path.join(ROD, 'jul', 'js', 'kalender.js'), os.path.join(ROD, 'jul', 'js', 'opgaver.js'), os.path.join(ROD, 'js', 'stemme.js'))
+    elif SPIL == 'historier':
+        kode = ("const { Historier } = require(%r); const { Opgaver } = require(%r); const { Stemme } = require(%r);"
+                "console.log(JSON.stringify(Historier.saetninger(Opgaver, Stemme)));") % (os.path.join(ROD, 'historier', 'js', 'historier.js'), os.path.join(ROD, 'jul', 'js', 'opgaver.js'), os.path.join(ROD, 'js', 'stemme.js'))
     elif SPIL == 'baever':
         kode = "const { Daemning } = require(%r); console.log(JSON.stringify(Daemning.saetninger()));" % os.path.join(ROD, 'games', 'baever', 'js', 'daemning.js')
     else:
@@ -191,7 +204,7 @@ def mp3(pcm, sr):
     k = lameenc.Encoder()
     # Bogens sider er op til 40 sekunder lange; med 40 kbit/s holder de sig under 200 KB, og tale lyder stadig rent.
     # Julekalenderen har cirka 1700 klip; med 32 kbit/s fylder de mindre, og tale lyder stadig klart.
-    k.set_bit_rate(40 if SPIL == 'bog' else 32 if SPIL == 'jul' else 48); k.set_in_sample_rate(sr); k.set_channels(1); k.set_quality(2)
+    k.set_bit_rate(40 if SPIL == 'bog' else 32 if FORTAELLING else 48); k.set_in_sample_rate(sr); k.set_channels(1); k.set_quality(2)
     ud = array.array('h', pcm)
     if sys.byteorder == 'big':
         ud.byteswap()
@@ -281,7 +294,7 @@ def lav_et(tekst, sti):
             if sek > forventet * 2.2 + 1.5:
                 raise ValueError('%.1f s er for langt til teksten; noten blev nok laest op' % sek)
             data = mp3(lydd, sr)
-            if SPIL == 'jul':
+            if FORTAELLING:
                 ok, h = siger_rigtigt(tekst, data)
                 if not ok:
                     raise ValueError('hun sagde noget andet: %s' % h)
@@ -305,7 +318,7 @@ def lav_et(tekst, sti):
 PR_KALD = int(arg('--pr-kald', '12'))   # saetninger i ét kald; Gemini giver kun 100 kald om dagen
 NOTE_FLERE = NOTE.replace("\n\n### TRANSCRIPT", " Read every line of the transcript as its own separate utterance, "
                           "and leave a long pause of about two seconds of silence after every line.\n\n### TRANSCRIPT")
-if SPIL == 'jul':
+if FORTAELLING:
     # Fortaellestilen giver lange pauser inde i saetningerne, saa skellene mellem linjerne ikke kan findes
     NOTE_FLERE = NOTE.replace("\n\n### TRANSCRIPT", " Read every line of the transcript as its own separate utterance. "
                               "Inside a line, keep pauses short, no longer than a quick breath. "
@@ -351,7 +364,7 @@ def del_op(pcm, sr, tekster):
         naeste = laengst[n - 1][1] if len(laengst) >= n else 0
         # Julekalenderens klip kontrolleres bagefter (Gemini lytter hvert stykke, og et forkert stykke
         # laves om alene), saa her er det nok, at skellene er de laengste pauser og mindst et halvt sekund.
-        if SPIL == 'jul':
+        if FORTAELLING:
             if kortest_skel * 0.02 < 0.5:
                 return None
         elif kortest_skel * 0.02 < 1.0 or naeste > kortest_skel * 0.75:
@@ -363,7 +376,7 @@ def del_op(pcm, sr, tekster):
     for st, t in zip(stykker, tekster):
         sek = sum(1 for r in stilhed(st, sr)[1] if r > max(rms) * 0.03) * 0.02
         forhold.append(sek / (0.6 + len(t) * 0.06))
-    if SPIL != 'jul' and max(forhold) > 2.2 * min(forhold):   # i den rigtige raekkefoelge ligger de inden for 1,5 af hinanden
+    if not FORTAELLING and max(forhold) > 2.2 * min(forhold):   # i den rigtige raekkefoelge ligger de inden for 1,5 af hinanden
         return None
     if sys.byteorder == 'big':
         for st in stykker:
@@ -407,7 +420,7 @@ def lav_flere(opgaver, ventet=0):
         try:
             lydd, sek = klargoer(st, sr)
             data = mp3(lydd, sr)
-            if SPIL == 'jul':
+            if FORTAELLING:
                 ok, h = siger_rigtigt(t, data)
                 if not ok:
                     # Opdelingen ramte forkert her, og saa er resten af stykkerne ogsaa forskudt. Denne saetning
@@ -494,7 +507,7 @@ def registrer(liste=None):
 
 
 # Julekalenderens saetninger kan vaere lange; saa mange tegn hoejst i ét kald, saa optagelsen ikke bliver for lang
-MAKS_TEGN = int(arg('--maks-tegn', '900')) if SPIL == 'jul' else 0
+MAKS_TEGN = int(arg('--maks-tegn', '900')) if FORTAELLING else 0
 
 
 def bundter(opgaver):

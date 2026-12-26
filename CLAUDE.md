@@ -67,6 +67,11 @@ delene altid giver helheden, at Ryst og hæld finder alle måder, og at alt,
 der siges, er indtalt. Designet bygger på research (README, Egernreden); lav
 ikke delene om til en del-helhedsmodel med tal i cirkler, og gå ikke tilbage
 til tre svarkort.
+Historie-testen tjekker Pelles historier: tre afsnit med et malet billede i 4:3
+hver, at teksten kan læses i hele sætninger, at en robot klarer opgaverne med
+julekalenderens regler, at alt, siden låner fra julekalenderens motor, er i
+`FILER`, og at alt, der siges, er indtalt. Tæl på billedet, før en historie
+spørger "hvor mange": billedmodellen rammer ikke antal over cirka fem.
 Kropshus-testen tjekker, at hver kropsdel har en plads på både Emil og Ella,
 og at et tryk midt på den er rigtigt, også når den sidder inden i en større
 (næsen i hovedet), at hvert organ kan findes med røntgenøjet (kraniet om
@@ -90,7 +95,7 @@ To slags spil:
   (`ting()`, `restaurant()`, `klokken()` …), som Gemini-værktøjet også bruger.
   Bogstaver og tal indtales rene ("A.", "Tre."), og ordene i rammen "Her har
   du ordet kat.".
-- **Hele sætninger** (Himmelvejen, Årstidshaven, Bæverdammen, Egernreden, Tegnestuen, Isvigen, Kropshuset): hver sætning er ét klip, og
+- **Hele sætninger** (Himmelvejen, Årstidshaven, Bæverdammen, Egernreden, Tegnestuen, Isvigen, Kropshuset, julekalenderen, Pelles historier): hver sætning er ét klip, og
   `lyd/klip.json` er `{ sætning: fil }`. `js/stemme.js` deler en replik i
   sætninger og spiller den længste række, der har ét klip, så en sammensat
   replik ("Pelle ønsker sig to gulerødder. Og så én agurk.") er flere klip i
@@ -174,6 +179,7 @@ spillet. Koden er ikke doebt om: modulerne hedder stadig `Klatbold`, `Bobler`,
 | Isvigen | `games/hvalros/` | `test/hvalros.test.js` |
 | Kropshuset | `games/krop/` | `test/krop.test.js` |
 | Bogen om Nøddeskoven | `bog/` | `test/bog.test.js` |
+| Pelles historier | `historier/` | `test/historier.test.js` |
 
 Bogen er ikke et spil: den ligger forrest på forsiden, har ingen knap ind i
 spillene (kun linjen "Besøg mig på …"), og alle, Pelle møder, hedder noget i

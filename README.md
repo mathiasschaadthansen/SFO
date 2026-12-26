@@ -169,6 +169,12 @@ jul/
   lyd/*.mp3             ét klip pr. sætning (Gemini, Kore, 32 kbit/s); lyd/klip.json siger, hvilken fil der er hvilken sætning
 test/jul.test.js        dagene, lågerne, opgaverne, puslespillet, stemmen og billederne
 vaerktoej/registrer-jul.js  skriver FILER_JUL i sw.js ud fra jul/billeder/ og jul/lyd/klip.json
+historier/
+  js/historier.js       Pelles historier: tre historier fra Nøddeskoven og deres opgaver — ingen DOM
+  js/game.js            menuen med tre billeder, historie-afspilleren og opgaverne (julekalenderens motor)
+  billeder/h1-1.jpg …   de ni malede billeder fra Gemini, 1024 x 768 (se billeder/NOTICE.md)
+  lyd/*.mp3             ét klip pr. sætning (Gemini, Kore); lyd/klip.json siger, hvilken fil der er hvilken sætning
+test/historier.test.js  historierne, billederne, opgaverne med en robot, stemmen og filerne
 test/restaurant.test.js en robot henter på gården, serverer og betaler en hel dag på alle tre stjerner
 ```
 
@@ -1127,6 +1133,53 @@ og tjekker, at nøglen tegnes præcis dér, hvor opslaget siger, at alle lånte
 billeder findes, at hvert opslags sted hedder det samme som spillet, at den,
 Pelle møder, nævnes i teksten, at Klaus er rød og Klara blå, og at bogens
 filer er med i service workeren og forrest på forsiden.
+
+## Pelles historier (mappen `historier`)
+
+Historier fra Nøddeskoven, der kan høres hele året. Kortet står på forsiden lige
+efter bogen. Menuen er tre store malede billeder, ét pr. historie; titlen står
+under til den voksne, men børnene vælger efter billedet. Historierne bruger
+julekalenderens motor: tre afsnit med hvert sit malede billede, stemmen læser
+én sætning ad gangen med underteksten på en papirstrimmel, og ved et spørgsmål
+holdes en pause med et pulserende øre, så børnene kan svare højt. Der er ingen
+brik og intet puslespil. Bagefter kommer en lille opgave med julekalenderens
+regler og skærme (`jul/js/opgaver.js` og `jul/js/lege.js`), og baggrunden bag
+opgaven er historiens sidste billede.
+
+1. **Broen over bækken** (Bæverdammen, forår, tal): Kaja kan ikke komme hjem
+   over den store bæk, og Bodil bygger en bro. Bunker med tre og seks stammer,
+   "hvor mange flere" og "hvor mange mangler til ti". Opgaven er *flest* med
+   stammer.
+2. **Bos skattejagt** (Rimhulen, sommer, rim og klap): Bo gemmer en skat og
+   giver ledetrådene i rim. Skatten er en skovtur under Bodils nye bro, så de
+   to historier hænger sammen. Opgaven er *rim*.
+3. **Rasmus maler skilte** (Tegnestuen, efterår, bogstaver): Rasmus har blandet
+   forbogstaverne sammen og glemt Pelle. Opgaven er *spor* med P.
+
+Historierne står i `js/historier.js` i samme form som julekalenderens dage, og
+`Historier.saetninger(Opgaver, Stemme)` er alt, der skal indtales. Siden
+indlæser julekalenderens motor fra `../jul/js/` (de filer står i `FILER`, også
+mellem to jule, hvor julens billeder og lyd ikke hentes). I `maleri.js` betyder
+`jul:` foran en sti "fra sidens egen mappe", så historiernes billeder hentes
+med `jul:billeder/h1-1.jpg`.
+
+**Billederne** er malet med Gemini (`gemini-3-pro-image`) med julekalenderens
+egne billeder som reference, så figurerne er de samme; prompterne står i
+`billeder/NOTICE.md`. Billedmodellen rammer ikke et bestemt antal over cirka
+fem, så tæl på det, før en historie spørger "hvor mange": broen i `h1-3.jpg` har
+elleve stammer, og derfor spørger historien dér, hvem der skal over først.
+Spejlvendte bogstaver forekommer også (E'et i `h3-2.jpg` er vendt i kode).
+Et billede koster cirka en krone.
+
+**Stemmen** laves med `vaerktoej/lav-lyd-gemini.py --spil historier`, i samme
+fortællestil og med samme kontrol som julekalenderen, men klippene står i
+`FILER` som de andre spil. En sætning, der allerede er indtalt i julekalenderen
+eller et af spillene, får det samme filnavn; den er kopieret hertil i stedet for
+at blive indtalt igen (68 af 187 første gang).
+
+Nye historier skrives i `HISTORIER` med et nyt nummer, tre billeder i
+`billeder/` og en opgave af julekalenderens typer, og så indtales de nye
+sætninger. Testen kræver, at alt, der siges, er indtalt.
 
 ## Pelles julekalender (mappen `jul`)
 
