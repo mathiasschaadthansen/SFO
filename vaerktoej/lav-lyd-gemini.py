@@ -39,6 +39,7 @@ Valg:
     --spil have|flyv|baever|egern|tegn|jul|historier|bogstaver|restaurant|klokken|maskinen|find|rim|bog
     --stemme <navn>  Kore (standard). Andre: Aoede, Zephyr, Sulafat, Achernar ...
     --model <navn>   gemini-3.8-flash-tts (standard)
+    --uden-stil      send kun teksten, ingen stilbeskrivelse (modellen laeser den hoejt fra dec. 2026)
     --tjek           (saetningsspil) Gemini lytter alle klip og sletter dem, der siger noget
                      andet end saetningen, fx saetningen to gange; de laves igen naeste gang.
                      Julekalenderens klip kontrolleres altid saadan, mens de laves.
@@ -323,6 +324,11 @@ if FORTAELLING:
     NOTE_FLERE = NOTE.replace("\n\n### TRANSCRIPT", " Read every line of the transcript as its own separate utterance. "
                               "Inside a line, keep pauses short, no longer than a quick breath. "
                               "After every line, leave a long pause of three full seconds of silence.\n\n### TRANSCRIPT")
+# Fra december 2026 laeser gemini-3.8-flash-tts enhver stilbeskrivelse foran teksten hoejt, ogsaa
+# DIRECTOR'S NOTES (en saetning paa to sekunder blev til nitten), og et separat felt til stilen
+# afvises stadig. --uden-stil sender kun teksten; Kore er den samme stemme, og kontrollen lytter stadig.
+if '--uden-stil' in sys.argv:
+    NOTE = NOTE_FLERE = ''
 
 
 def stilhed(a, sr):

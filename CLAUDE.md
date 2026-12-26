@@ -105,7 +105,11 @@ To slags spil:
   sætninger, aldrig et klip midt i en sætning.
 
 Stilen skal stå som "DIRECTOR'S NOTES" før teksten; skrives den som "Læs
-varmt: …", læser stemmen også beskrivelsen op. Nøglen ligger som
+varmt: …", læser stemmen også beskrivelsen op. Fra december 2026 læser
+`gemini-3.8-flash-tts` også DIRECTOR'S NOTES højt (en sætning på to sekunder
+blev til nitten), og et separat felt til stilen afvises stadig. Kør derfor
+værktøjet med `--uden-stil`, som kun sender teksten; Kore er den samme stemme,
+og kontrollen lytter stadig hvert klip. Pelles historier er indtalt sådan. Nøglen ligger som
 API-credential til `generativelanguage.googleapis.com` med headeren
 `x-goog-api-key`, aldrig i repoet. Den har betaling slået til (Tier 1), men
 `gemini-3.8-flash-tts` giver stadig kun 10 kald i minuttet og 100 om dagen
